@@ -25,27 +25,38 @@ Barcha o'zgarishlarni bitta tugma bilan **asl holatiga qaytarish** mumkin.
 
 ## Qanday ishlatiladi
 
+Dastur qorong'i, zamonaviy ko'rinishda. Chap tomondagi dumaloq tugmalar bo'limlarni ochadi:
+
+| Belgi | Bo'lim |
+|---|---|
+| Uy | **Almashtirishlar**: har bir almashtirish alohida karta, o'ngda ularning soni va holati |
+| + | **Yangi almashtirish** |
+| Papka | **Profillar**: sozlamani faylga saqlash va fayldan ochish |
+| Aylana strelka | **Orqaga qaytarish** |
+| i | **Yordam** |
+
 1. `KlaviaturaAlmashtirish.exe` ni ishga tushiring.
-2. **«Men bosadigan tugma»**: qaysi tugmani o'zgartirmoqchi bo'lsangiz, shuni ro'yxatdan tanlang
-   yoki **«Tugmani bosib aniqlash»** tugmasini bosib, klaviaturada o'sha tugmani bosing.
-3. **«U nima bo'lib ishlasin»**: endi u qaysi tugma vazifasini bajarishini tanlang.
-   Tugmani butunlay o'chirib qo'yish uchun **«[O'chirilgan]»** ni tanlang.
-4. Ikki tugmani o'zaro almashtirmoqchi bo'lsangiz, **«Ikkala tugmani o'zaro almashtirish»**
-   belgisini qo'ying.
-5. **«+ Ro'yxatga qo'shish»** ni bosing. Kerak bo'lsa yana boshqa almashtirishlar qo'shing.
-6. **«Saqlash va qo'llash»** ni bosing.
-7. **Kompyuterni qayta ishga tushiring.** O'zgarishlar faqat qayta ishga tushirilgandan keyin
+2. Chapdagi **+** tugmasini bosing (yoki bosh sahifadagi «Yangi almashtirish» kartasini).
+3. **1-qadam, «Men bosadigan tugma»**: **«Tugmani bosib aniqlash»** ni bosib klaviaturada
+   o'sha tugmani bosing yoki **«Ro'yxatdan tanlash»** orqali nomini yozib qidiring.
+4. **2-qadam, «U nima bo'lib ishlasin»**: endi u qaysi tugma vazifasini bajarishini tanlang.
+   Tugmani butunlay o'chirib qo'yish uchun ro'yxatdan **«[O'chirilgan]»** ni tanlang.
+5. Ikki tugmaning o'rnini almashtirmoqchi bo'lsangiz, **«Ikkala tugmani o'zaro almashtirish»**
+   ni yoqing.
+6. **«Ro'yxatga qo'shish»** ni bosing. Yangi karta «Yangi» belgisi bilan paydo bo'ladi.
+7. Bosh sahifada **«Saqlash va qo'llash»** ni bosing.
+8. **Kompyuterni qayta ishga tushiring.** O'zgarishlar faqat qayta ishga tushirilgandan keyin
    kuchga kiradi (dastur buni o'zi taklif qiladi).
 
 ## Orqaga qaytarish
 
-- **Hammasini qaytarish:** **«Asl holatga qaytarish»** tugmasini bosing va kompyuterni qayta
-  ishga tushiring. Klaviatura zavod holatiga qaytadi.
-- **Bitta almashtirishni olib tashlash:** ro'yxatdan tanlang → **«Tanlanganni o'chirish»** →
-  **«Saqlash va qo'llash»** → qayta ishga tushiring.
-- **Profillar:** **«Profilni faylga saqlash...»** joriy ro'yxatni `.reg` faylga yozadi.
-  Uni keyin **«Profilni fayldan ochish...»** bilan qayta yuklashingiz mumkin.
-  Shu tariqa bir nechta sozlamani saqlab, istalgan vaqtda almashtirib turasiz.
+- **Hammasini qaytarish:** **Orqaga qaytarish** bo'limi → **«Asl holatga qaytarish»** →
+  kompyuterni qayta ishga tushiring. Klaviatura zavod holatiga qaytadi.
+- **Saqlanmagan o'zgarishlarni bekor qilish:** **Orqaga qaytarish** → **«O'zgarishlarni bekor qilish»**.
+- **Bitta almashtirishni olib tashlash:** bosh sahifada kartadagi savat belgisini bosing
+  (yoki kartani tanlab **Delete** ni bosing) → **«Saqlash va qo'llash»** → qayta ishga tushiring.
+- **Profillar:** **«Faylga saqlash»** joriy ro'yxatni `.reg` faylga yozadi, **«Fayldan ochish»**
+  uni qayta yuklaydi. Shu tariqa bir nechta sozlamani saqlab, istalgan vaqtda almashtirib turasiz.
 - **Dastur ochilmasa yoki klaviatura bilan muammo bo'lsa:** `Asl-holatga-qaytarish.reg`
   faylini ikki marta bosing → **Ha (Yes)** → kompyuterni qayta ishga tushiring.
 
@@ -66,7 +77,7 @@ Dastur Windows'ning standart `Scancode Map` sozlamasini yozadi:
 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Keyboard Layout`.
 «Asl holatga qaytarish» shu qiymatni o'chiradi, boshqa hech narsaga tegmaydi.
 
-Manba kodi `src/` papkasida (C#, .NET Framework 4.8). O'zingiz yig'moqchi bo'lsangiz:
+Manba kodi `src/` papkasida (C#, .NET Framework 4.8; interfeys `src/Ui/` da). O'zingiz yig'moqchi bo'lsangiz:
 
 ```bash
 dotnet build -c Release

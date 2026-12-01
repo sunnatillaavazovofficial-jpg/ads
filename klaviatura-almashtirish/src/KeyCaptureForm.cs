@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using KlaviaturaAlmashtirish.Ui;
 
 namespace KlaviaturaAlmashtirish
 {
@@ -10,14 +11,18 @@ namespace KlaviaturaAlmashtirish
     /// Uses a low-level keyboard hook so that every key (Win, Alt, Tab, Esc, Print Screen...)
     /// can be detected, and swallows the press so it does not trigger anything else.
     /// </summary>
-    public sealed class KeyCaptureForm : Form
+    internal sealed class KeyCaptureForm : DarkForm
     {
         private const ushort Ignore = 0xFFFF;
         private const ushort Unsupported = 0xFFFE;
 
         private readonly NativeMethods.LowLevelKeyboardProc hookProc;
-        private readonly Label promptLabel;
-        private readonly Label detailLabel;
+        private readonly string heading;
+        private string prompt = "Kerakli tugmani klaviaturada bosing...";
+        private Color promptColor = Theme.Text;
+        private string detail = "Istalgan tugma ishlaydi: Win, Alt, Esc, Caps Lock va boshqalar.\nFn tugmasini aniqlab ham, almashtirib ham bo'lmaydi.";
+        private Color detailColor = Theme.TextMuted;
+        private bool captured;
         private IntPtr hook = IntPtr.Zero;
         private bool hasCaptured;
         private bool finishing;
@@ -25,60 +30,43 @@ namespace KlaviaturaAlmashtirish
         public KeyCaptureForm(string title)
         {
             hookProc = HookCallback;
+            heading = title;
+            ClientSize = new Size(Theme.S(540), Theme.S(340));
 
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            AutoScaleMode = AutoScaleMode.Dpi;
-            Font = new Font("Segoe UI", 9.75F);
-            Text = title;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ShowInTaskbar = false;
-            StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(520, 230);
+            // Esc must stay detectable, so there is deliberately no CancelButton shortcut.
+            var cancelButton = new PillButton("Bekor qilish", IconKind.None, PillStyle.Secondary) { DialogResult = DialogResult.Cancel, TabStop = false };
+            cancelButton.FitToContent(Theme.S(150));
+            cancelButton.Location = new Point((ClientSize.Width - cancelButton.Width) / 2, ClientSize.Height - Theme.S(24) - cancelButton.Height);
+            Controls.Add(cancelButton);
+        }
 
-            var layout = new TableLayoutPanel
+        public override void PaintBackgroundLayer(Graphics g)
+        {
+            base.PaintBackgroundLayer(g);
+            Theme.FillGlow(g, new PointF(ClientSize.Width / 2f, Theme.SF(84)), Theme.SF(230), Theme.SF(130), Color.FromArgb(captured ? 70 : 110, captured ? Theme.Success : Theme.AccentGlow));
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Theme.Prepare(g);
+            var w = ClientSize.Width;
+            var pad = Theme.SF(24);
+
+            Theme.DrawText(g, heading, Theme.Caption, Theme.TextMuted, new RectangleF(pad, Theme.SF(18), w - pad * 2, Theme.SF(20)), StringAlignment.Center);
+
+            var d = Theme.SF(78);
+            var circle = new RectangleF((w - d) / 2f, Theme.SF(46), d, d);
+            using (var brush = new SolidBrush(captured ? Color.FromArgb(220, 46, 160, 98) : Theme.Accent))
             {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(16),
-                ColumnCount = 1,
-                RowCount = 3,
-            };
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                g.FillEllipse(brush, circle);
+            }
 
-            promptLabel = new Label
-            {
-                Text = "Kerakli tugmani klaviaturada bosing...",
-                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0, 84, 166),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Dock = DockStyle.Fill,
-            };
+            var icon = d * 0.5f;
+            Icons.Draw(g, captured ? IconKind.Check : IconKind.Keyboard, new RectangleF(circle.X + (d - icon) / 2f, circle.Y + (d - icon) / 2f, icon, icon), Color.White, 1.9f);
 
-            detailLabel = new Label
-            {
-                Text = "Istalgan tugma ishlaydi: Win, Alt, Esc, Caps Lock va boshqalar.\n" +
-                       "Fn tugmasini aniqlab ham, almashtirib ham bo'lmaydi.",
-                ForeColor = Color.DimGray,
-                TextAlign = ContentAlignment.TopCenter,
-                Dock = DockStyle.Fill,
-            };
-
-            var cancelButton = new Button
-            {
-                Text = "Bekor qilish",
-                AutoSize = true,
-                Padding = new Padding(12, 2, 12, 2),
-                Anchor = AnchorStyles.None,
-                DialogResult = DialogResult.Cancel,
-            };
-
-            layout.Controls.Add(promptLabel, 0, 0);
-            layout.Controls.Add(detailLabel, 0, 1);
-            layout.Controls.Add(cancelButton, 0, 2);
-            Controls.Add(layout);
+            Theme.DrawText(g, prompt, Theme.PageTitle, promptColor, new RectangleF(pad, circle.Bottom + Theme.SF(16), w - pad * 2, Theme.SF(64)), StringAlignment.Center, StringAlignment.Near, wrap: true);
+            Theme.DrawText(g, detail, Theme.BodySmall, detailColor, new RectangleF(pad, circle.Bottom + Theme.SF(72), w - pad * 2, Theme.SF(60)), StringAlignment.Center, StringAlignment.Near, wrap: true);
         }
 
         /// <summary>Scan code of the pressed key (valid when the dialog returns OK).</summary>
@@ -98,12 +86,7 @@ namespace KlaviaturaAlmashtirish
 
             if (hook == IntPtr.Zero)
             {
-                MessageBox.Show(
-                    this,
-                    "Klaviaturani kuzatib bo'lmadi. Iltimos, tugmani ro'yxatdan tanlang.",
-                    Text,
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                DarkDialog.Info(this, "Klaviaturani kuzatib bo'lmadi", "Iltimos, tugmani «Ro'yxatdan tanlash» orqali tanlang.", DialogKind.Warning);
                 DialogResult = DialogResult.Cancel;
                 Close();
             }
@@ -220,15 +203,19 @@ namespace KlaviaturaAlmashtirish
 
         private void ShowCaptured()
         {
-            promptLabel.Text = "Aniqlandi: " + KeyCatalog.GetName(CapturedCode);
-            promptLabel.ForeColor = Color.FromArgb(16, 124, 16);
+            captured = true;
+            prompt = "Aniqlandi: " + KeyCatalog.GetName(CapturedCode);
+            promptColor = Theme.Success;
+            detail = "Tugmani qo'yib yuboring.";
+            detailColor = Theme.TextMuted;
+            Invalidate();
         }
 
         private void ShowUnsupported()
         {
-            detailLabel.Text = "Bu tugmani (masalan, Pause/Break yoki ba'zi maxsus tugmalar) almashtirib bo'lmaydi.\n" +
-                               "Boshqa tugmani bosing.";
-            detailLabel.ForeColor = Color.Firebrick;
+            detail = "Bu tugmani (masalan, Pause/Break) almashtirib bo'lmaydi. Boshqa tugmani bosing.";
+            detailColor = Theme.Danger;
+            Invalidate();
         }
 
         private void Finish()

@@ -1,5 +1,7 @@
 using System;
+using System.Drawing;
 using System.Windows.Forms;
+using KlaviaturaAlmashtirish.Ui;
 
 namespace KlaviaturaAlmashtirish
 {
@@ -13,16 +15,25 @@ namespace KlaviaturaAlmashtirish
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (s, e) => ShowCrash(e.Exception);
 
+            try
+            {
+                using (var g = Graphics.FromHwnd(IntPtr.Zero))
+                {
+                    Theme.Scale = Math.Max(1f, g.DpiX / 96f);
+                }
+            }
+            catch (Exception)
+            {
+                Theme.Scale = 1f;
+            }
+
             Application.Run(new MainForm());
         }
 
         private static void ShowCrash(Exception ex)
         {
-            MessageBox.Show(
-                "Kutilmagan xato yuz berdi:\n\n" + ex.Message,
-                "Klaviatura tugmalarini almashtirish",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+            Console.Error.WriteLine(ex);
+            DarkDialog.Info(null, "Kutilmagan xato yuz berdi", ex.Message, DialogKind.Error);
         }
     }
 }
