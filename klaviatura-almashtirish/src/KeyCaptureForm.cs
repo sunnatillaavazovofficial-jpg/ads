@@ -1,0 +1,241 @@
+using System;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+namespace KlaviaturaAlmashtirish
+{
+    /// <summary>
+    /// Small dialog that waits for one key press and reports its scan code.
+    /// Uses a low-level keyboard hook so that every key (Win, Alt, Tab, Esc, Print Screen...)
+    /// can be detected, and swallows the press so it does not trigger anything else.
+    /// </summary>
+    public sealed class KeyCaptureForm : Form
+    {
+        private const ushort Ignore = 0xFFFF;
+        private const ushort Unsupported = 0xFFFE;
+
+        private readonly NativeMethods.LowLevelKeyboardProc hookProc;
+        private readonly Label promptLabel;
+        private readonly Label detailLabel;
+        private IntPtr hook = IntPtr.Zero;
+        private bool hasCaptured;
+        private bool finishing;
+
+        public KeyCaptureForm(string title)
+        {
+            hookProc = HookCallback;
+
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            Font = new Font("Segoe UI", 9.75F);
+            Text = title;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(520, 230);
+
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(16),
+                ColumnCount = 1,
+                RowCount = 3,
+            };
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            promptLabel = new Label
+            {
+                Text = "Kerakli tugmani klaviaturada bosing...",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 84, 166),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Dock = DockStyle.Fill,
+            };
+
+            detailLabel = new Label
+            {
+                Text = "Istalgan tugma ishlaydi: Win, Alt, Esc, Caps Lock va boshqalar.\n" +
+                       "Fn tugmasini aniqlab ham, almashtirib ham bo'lmaydi.",
+                ForeColor = Color.DimGray,
+                TextAlign = ContentAlignment.TopCenter,
+                Dock = DockStyle.Fill,
+            };
+
+            var cancelButton = new Button
+            {
+                Text = "Bekor qilish",
+                AutoSize = true,
+                Padding = new Padding(12, 2, 12, 2),
+                Anchor = AnchorStyles.None,
+                DialogResult = DialogResult.Cancel,
+            };
+
+            layout.Controls.Add(promptLabel, 0, 0);
+            layout.Controls.Add(detailLabel, 0, 1);
+            layout.Controls.Add(cancelButton, 0, 2);
+            Controls.Add(layout);
+        }
+
+        /// <summary>Scan code of the pressed key (valid when the dialog returns OK).</summary>
+        public ushort CapturedCode { get; private set; }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            try
+            {
+                hook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_KEYBOARD_LL, hookProc, NativeMethods.GetModuleHandle(null), 0);
+            }
+            catch (Exception ex) when (ex is DllNotFoundException || ex is EntryPointNotFoundException)
+            {
+                hook = IntPtr.Zero;
+            }
+
+            if (hook == IntPtr.Zero)
+            {
+                MessageBox.Show(
+                    this,
+                    "Klaviaturani kuzatib bo'lmadi. Iltimos, tugmani ro'yxatdan tanlang.",
+                    Text,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                DialogResult = DialogResult.Cancel;
+                Close();
+            }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            RemoveHook();
+            base.OnFormClosed(e);
+        }
+
+        private void RemoveHook()
+        {
+            if (hook != IntPtr.Zero)
+            {
+                NativeMethods.UnhookWindowsHookEx(hook);
+                hook = IntPtr.Zero;
+            }
+        }
+
+        private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+        {
+            if (nCode < 0 || finishing)
+            {
+                return NativeMethods.CallNextHookEx(hook, nCode, wParam, lParam);
+            }
+
+            var data = (NativeMethods.KBDLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(NativeMethods.KBDLLHOOKSTRUCT));
+            if ((data.flags & NativeMethods.LLKHF_INJECTED) != 0)
+            {
+                // Generated by software, not a real key press.
+                return NativeMethods.CallNextHookEx(hook, nCode, wParam, lParam);
+            }
+
+            var message = wParam.ToInt32();
+            var isDown = message == NativeMethods.WM_KEYDOWN || message == NativeMethods.WM_SYSKEYDOWN;
+            var isUp = message == NativeMethods.WM_KEYUP || message == NativeMethods.WM_SYSKEYUP;
+
+            if (!hasCaptured)
+            {
+                if (!isDown)
+                {
+                    // Release of a key that was already held when the dialog opened.
+                    return NativeMethods.CallNextHookEx(hook, nCode, wParam, lParam);
+                }
+
+                var code = ToScanCode(data);
+                if (code == Ignore)
+                {
+                    return (IntPtr)1;
+                }
+
+                if (code == Unsupported)
+                {
+                    BeginInvoke((Action)ShowUnsupported);
+                    return (IntPtr)1;
+                }
+
+                hasCaptured = true;
+                CapturedCode = code;
+                BeginInvoke((Action)ShowCaptured);
+                return (IntPtr)1;
+            }
+
+            if (isUp)
+            {
+                // Close once the key is released, so the release is swallowed too.
+                finishing = true;
+                BeginInvoke((Action)Finish);
+            }
+
+            return (IntPtr)1;
+        }
+
+        private static ushort ToScanCode(NativeMethods.KBDLLHOOKSTRUCT data)
+        {
+            var extended = (data.flags & NativeMethods.LLKHF_EXTENDED) != 0;
+            var scan = data.scanCode;
+
+            if (data.vkCode == NativeMethods.VK_UNASSIGNED)
+            {
+                return Ignore;
+            }
+
+            // "Fake" shift that some keyboards send before arrow/navigation keys.
+            if (extended && scan == 0x2A)
+            {
+                return Ignore;
+            }
+
+            if (data.vkCode == NativeMethods.VK_LSHIFT)
+            {
+                return 0x002A;
+            }
+
+            if (data.vkCode == NativeMethods.VK_RSHIFT)
+            {
+                return 0x0036;
+            }
+
+            if (data.vkCode == NativeMethods.VK_NUMLOCK)
+            {
+                return 0xE045;
+            }
+
+            // Pause/Break uses a special E1 prefix that the Scancode Map cannot express.
+            if (data.vkCode == NativeMethods.VK_PAUSE || scan == 0 || scan > 0xFF)
+            {
+                return Unsupported;
+            }
+
+            return (ushort)((extended ? 0xE000u : 0u) | scan);
+        }
+
+        private void ShowCaptured()
+        {
+            promptLabel.Text = "Aniqlandi: " + KeyCatalog.GetName(CapturedCode);
+            promptLabel.ForeColor = Color.FromArgb(16, 124, 16);
+        }
+
+        private void ShowUnsupported()
+        {
+            detailLabel.Text = "Bu tugmani (masalan, Pause/Break yoki ba'zi maxsus tugmalar) almashtirib bo'lmaydi.\n" +
+                               "Boshqa tugmani bosing.";
+            detailLabel.ForeColor = Color.Firebrick;
+        }
+
+        private void Finish()
+        {
+            RemoveHook();
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+    }
+}

@@ -1,0 +1,7 @@
+Windows Registry Editor Version 5.00
+
+; Favqulodda holat uchun: klaviaturadagi BARCHA almashtirishlarni o'chiradi.
+; Ikki marta bosing, "Ha" ni tanlang, so'ng kompyuterni qayta ishga tushiring.
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Keyboard Layout]
+"Scancode Map"=-

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 is preinstalled on Windows 10/11, so the .exe needs nothing else. -->
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>KlaviaturaAlmashtirish</RootNamespace>
+    <AssemblyName>KlaviaturaAlmashtirish</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Product>Klaviatura Almashtirish</Product>
+    <AssemblyTitle>Klaviatura Almashtirish</AssemblyTitle>
+    <Description>Klaviatura tugmalarini almashtirish dasturi</Description>
+    <Version>1.0.0</Version>
+    <Copyright>Erkin foydalanish uchun</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+</Project>
