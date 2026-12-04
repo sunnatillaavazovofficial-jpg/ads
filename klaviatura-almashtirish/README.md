@@ -40,8 +40,16 @@ va ovoz/media tugmalari) ko'rinib turadi.
    (masalan, `Caps Lock → Ctrl`). O'chirilganlari qizil. Saqlanmagan o'zgarishda to'q sariq nuqta bor.
    Pastdagi ro'yxatda hammasi to'liq nomi bilan ko'rinadi.
 5. Yuqoridagi **«Saqlash»** ni bosing.
-6. **Kompyuterni qayta ishga tushiring.** O'zgarishlar faqat shundan keyin kuchga kiradi
-   (pastdagi **«Kompyuterni hozir qayta ishga tushirish»** havolasi orqali ham bo'ladi).
+6. **Kompyuterni qayta ishga tushiring:** **Пуск → Выключение → Перезагрузка (Restart)**.
+   Saqlagandan keyin dastur buni o'zi taklif qiladi.
+   O'zgarishlar faqat shundan keyin kuchga kiradi.
+
+> **Muhim (ayniqsa Windows 10/11):** «Завершение работы» (Shut down) qilib, keyin qayta yoqish
+> **yetmaydi**. Windows'ning «tez ishga tushirish» rejimi klaviatura sozlamasini qayta o'qimaydi.
+> Albatta **«Перезагрузка» (Restart)** ni tanlang.
+>
+> Saqlangan o'zgarishlar hali kuchga kirmagan bo'lsa, dastur oynasining tepasida sariq ogohlantirish
+> va **«Hozir qayta ishga tushirish»** tugmasi turadi. Sariq yozuv yo'qolsa, almashtirishlar ishlayapti.
 
 Tugma ustida sichqonchani ushlab tursangiz, uning to'liq nomi va hozirgi vazifasi chiqadi.
 

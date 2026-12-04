@@ -40,6 +40,9 @@ namespace KlaviaturaAlmashtirish
         private static readonly Color Warning = Color.FromArgb(0xB4, 0x53, 0x09);
         private static readonly Color StepBack = Color.FromArgb(0xEA, 0xF2, 0xFF);
         private static readonly Color StepText = Color.FromArgb(0x1E, 0x3A, 0x8A);
+        private static readonly Color PendingBack = Color.FromArgb(0xFF, 0xF4, 0xDB);
+        private static readonly Color PendingLine = Color.FromArgb(0xF5, 0xC2, 0x6B);
+        private static readonly Color PendingText = Color.FromArgb(0x92, 0x40, 0x0E);
 
         private readonly List<KeyMapping> mappings = new List<KeyMapping>();
         private readonly KeyboardHook hook = new KeyboardHook();
@@ -58,13 +61,13 @@ namespace KlaviaturaAlmashtirish
         private Label listTitle;
         private ListView list;
         private Label statusLabel;
-        private LinkLabel restartLink;
+        private Panel pendingBar;
 
         private List<KeyMapping> saved = new List<KeyMapping>();
         private ushort? source;
         private bool combo;
         private bool hookActive;
-        private bool showRestart;
+        private bool pendingRestart;
         private string message;
         private Color messageColor;
         private string startupWarning;
@@ -116,6 +119,7 @@ namespace KlaviaturaAlmashtirish
             Controls.Add(BuildListPanel());
             Controls.Add(BuildStatusBar());
             Controls.Add(BuildStepBar());
+            Controls.Add(BuildPendingBar());
             Controls.Add(BuildHeader());
 
             hook.KeyChanged += (code, down, repeat) => HandlePhysicalKey(code, down, repeat);
@@ -268,6 +272,45 @@ namespace KlaviaturaAlmashtirish
             return panel;
         }
 
+        /// <summary>Shown while saved changes are not active yet because Windows has not restarted.</summary>
+        private Control BuildPendingBar()
+        {
+            pendingBar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = S(48),
+                BackColor = PendingBack,
+                Padding = new Padding(S(20), 0, S(16), 0),
+                Visible = false,
+            };
+            pendingBar.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(PendingLine))
+                {
+                    e.Graphics.DrawLine(pen, 0, pendingBar.Height - 1, pendingBar.Width, pendingBar.Height - 1);
+                }
+            };
+
+            var text = new Label
+            {
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                AutoEllipsis = true,
+                ForeColor = PendingText,
+                Font = new Font(Font.FontFamily, 9.75f, FontStyle.Bold),
+                Text = "⚠  Saqlangan o'zgarishlar hali kuchga kirmagan. Kompyuterni qayta ishga tushiring: " +
+                       "Пуск → Выключение → Перезагрузка (Restart). «Завершение работы» (Shut down) qilib yoqish yetmaydi.",
+            };
+
+            var flow = NewFlow(PendingBack, S(7));
+            var restartButton = MakeButton("Hozir qayta ishga tushirish", false, ConfirmRestart);
+            flow.Controls.Add(restartButton);
+
+            pendingBar.Controls.Add(text);
+            pendingBar.Controls.Add(flow);
+            return pendingBar;
+        }
+
         private Control BuildStatusBar()
         {
             var bar = new Panel
@@ -286,22 +329,7 @@ namespace KlaviaturaAlmashtirish
                 AutoEllipsis = true,
             };
 
-            restartLink = new LinkLabel
-            {
-                Dock = DockStyle.Right,
-                AutoSize = true,
-                Text = "Kompyuterni hozir qayta ishga tushirish",
-                TextAlign = ContentAlignment.MiddleRight,
-                LinkColor = Accent,
-                ActiveLinkColor = AccentHover,
-                TabStop = false,
-                Visible = false,
-                Padding = new Padding(S(8), 0, 0, 0),
-            };
-            restartLink.LinkClicked += (s, e) => ConfirmRestart();
-
             bar.Controls.Add(statusLabel);
-            bar.Controls.Add(restartLink);
             return bar;
         }
 
@@ -405,8 +433,9 @@ namespace KlaviaturaAlmashtirish
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
-            if (e.Cancel || !IsDirty)
+            if (e.Cancel || !IsDirty || e.CloseReason == CloseReason.WindowsShutDown)
             {
+                // On a restart the user has already been asked; a question here would block it.
                 return;
             }
 
@@ -755,7 +784,7 @@ namespace KlaviaturaAlmashtirish
                 statusLabel.ForeColor = Muted;
             }
 
-            restartLink.Visible = showRestart && changed.Count == 0;
+            pendingBar.Visible = pendingRestart;
             ResumeLayout(true);
         }
 
@@ -814,6 +843,7 @@ namespace KlaviaturaAlmashtirish
             mappings.AddRange(loaded);
             saved = loaded.ToList();
             source = null;
+            pendingRestart |= RegistryStore.IsRestartPending() == true;
             RefreshUi();
 
             if (warning != null)
@@ -871,11 +901,10 @@ namespace KlaviaturaAlmashtirish
             }
 
             saved = mappings.ToList();
-            showRestart = true;
-            ShowMessage(
-                (mappings.Count == 0 ? "Saqlandi: barcha almashtirishlar o'chirildi." : "Saqlandi: " + mappings.Count + " ta almashtirish.") +
-                " Kompyuter qayta ishga tushirilgandan keyin kuchga kiradi.",
-                Success);
+            pendingRestart = true;
+            var headline = mappings.Count == 0 ? "Saqlandi: barcha almashtirishlar o'chirildi." : "Saqlandi: " + mappings.Count + " ta almashtirish.";
+            ShowMessage(headline + " Kompyuter qayta ishga tushirilgandan keyin kuchga kiradi.", Success);
+            OfferRestart(headline);
         }
 
         private void ResetToDefault()
@@ -906,12 +935,16 @@ namespace KlaviaturaAlmashtirish
             mappings.Clear();
             saved = new List<KeyMapping>();
             source = null;
-            showRestart |= hadSaved;
+            pendingRestart |= hadSaved;
             ShowMessage(
                 hadSaved
                     ? "Klaviatura asl holatiga qaytarildi. Kompyuter qayta ishga tushirilgandan keyin kuchga kiradi."
                     : "Klaviatura asl holatida.",
                 Success);
+            if (hadSaved)
+            {
+                OfferRestart("Klaviatura asl holatiga qaytarildi.");
+            }
         }
 
         private void DiscardChanges()
@@ -935,12 +968,45 @@ namespace KlaviaturaAlmashtirish
             }
         }
 
+        private void OfferRestart(string headline)
+        {
+            if (MessageBox.Show(
+                    this,
+                    headline + "\n\n" +
+                    "O'zgarishlar kompyuter qayta ishga tushirilgandan keyin kuchga kiradi.\n\n" +
+                    "Muhim: «Перезагрузка» (Restart) ni tanlang. «Завершение работы» (Shut down) qilib qayta yoqish " +
+                    "yetmaydi: Windows tez ishga tushganda klaviatura sozlamasini qayta o'qimaydi.\n\n" +
+                    "Kompyuter hozir qayta ishga tushirilsinmi? (Ochiq fayllaringizni avval saqlab oling.)",
+                    AppTitle,
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information,
+                    MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            {
+                Restart();
+            }
+        }
+
         private void ConfirmRestart()
         {
             if (MessageBox.Show(
                     this,
                     "Kompyuter hozir qayta ishga tushirilsinmi?\n\nOchiq fayllaringizni avval saqlab oling!",
                     "Qayta ishga tushirish",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            {
+                Restart();
+            }
+        }
+
+        /// <summary>A full restart (not a Fast Startup shutdown), so the keyboard driver reads the new value.</summary>
+        private void Restart()
+        {
+            if (IsDirty && MessageBox.Show(
+                    this,
+                    "Saqlanmagan o'zgarishlar bor va ular yo'qoladi. Baribir qayta ishga tushirilsinmi?",
+                    AppTitle,
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning,
                     MessageBoxDefaultButton.Button2) != DialogResult.Yes)
@@ -958,7 +1024,7 @@ namespace KlaviaturaAlmashtirish
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message + "\nKompyuterni o'zingiz qayta ishga tushiring.", "Qayta ishga tushirib bo'lmadi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message + "\nKompyuterni o'zingiz qayta ishga tushiring: Пуск → Выключение → Перезагрузка.", "Qayta ishga tushirib bo'lmadi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
