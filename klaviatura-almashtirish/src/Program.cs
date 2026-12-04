@@ -1,12 +1,20 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using KlaviaturaAlmashtirish.Ui;
 
 namespace KlaviaturaAlmashtirish
 {
     internal static class Program
     {
+        /// <summary>True when running under Mono (used only for previews on Linux).</summary>
+        internal static readonly bool IsMono = Type.GetType("Mono.Runtime") != null;
+
+        /// <summary>Screen scale: 1 at 100 %, 1.5 at 150 % and so on.</summary>
+        internal static float Scale { get; private set; } = 1f;
+
+        /// <summary>Converts a size in pixels at 100 % to the current screen scale.</summary>
+        internal static int S(int pixels) => (int)Math.Round(pixels * Scale);
+
         [STAThread]
         private static void Main()
         {
@@ -19,12 +27,12 @@ namespace KlaviaturaAlmashtirish
             {
                 using (var g = Graphics.FromHwnd(IntPtr.Zero))
                 {
-                    Theme.Scale = Math.Max(1f, g.DpiX / 96f);
+                    Scale = Math.Max(1f, g.DpiX / 96f);
                 }
             }
             catch (Exception)
             {
-                Theme.Scale = 1f;
+                Scale = 1f;
             }
 
             Application.Run(new MainForm());
@@ -33,7 +41,7 @@ namespace KlaviaturaAlmashtirish
         private static void ShowCrash(Exception ex)
         {
             Console.Error.WriteLine(ex);
-            DarkDialog.Info(null, "Kutilmagan xato yuz berdi", ex.Message, DialogKind.Error);
+            MessageBox.Show(ex.Message, "Kutilmagan xato yuz berdi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

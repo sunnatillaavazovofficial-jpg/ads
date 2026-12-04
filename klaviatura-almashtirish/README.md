@@ -25,36 +25,33 @@ Barcha o'zgarishlarni bitta tugma bilan **asl holatiga qaytarish** mumkin.
 
 ## Qanday ishlatiladi
 
-Dastur qorong'i, zamonaviy ko'rinishda. Chap tomondagi dumaloq tugmalar bo'limlarni ochadi:
-
-| Belgi | Bo'lim |
-|---|---|
-| Uy | **Almashtirishlar**: har bir almashtirish alohida karta, o'ngda ularning soni va holati |
-| + | **Yangi almashtirish** |
-| Papka | **Profillar**: sozlamani faylga saqlash va fayldan ochish |
-| Aylana strelka | **Orqaga qaytarish** |
-| i | **Yordam** |
+Dastur bitta oynadan iborat: ekranda to'liq klaviatura (F-tugmalar, strelkalar, raqamlar bloki
+va ovoz/media tugmalari) ko'rinib turadi.
 
 1. `KlaviaturaAlmashtirish.exe` ni ishga tushiring.
-2. Chapdagi **+** tugmasini bosing (yoki bosh sahifadagi «Yangi almashtirish» kartasini).
-3. **1-qadam, «Men bosadigan tugma»**: **«Tugmani bosib aniqlash»** ni bosib klaviaturada
-   o'sha tugmani bosing yoki **«Ro'yxatdan tanlash»** orqali nomini yozib qidiring.
-4. **2-qadam, «U nima bo'lib ishlasin»**: endi u qaysi tugma vazifasini bajarishini tanlang.
-   Tugmani butunlay o'chirib qo'yish uchun ro'yxatdan **«[O'chirilgan]»** ni tanlang.
-5. Ikki tugmaning o'rnini almashtirmoqchi bo'lsangiz, **«Ikkala tugmani o'zaro almashtirish»**
-   ni yoqing.
-6. **«Ro'yxatga qo'shish»** ni bosing. Yangi karta «Yangi» belgisi bilan paydo bo'ladi.
-7. Bosh sahifada **«Saqlash va qo'llash»** ni bosing.
-8. **Kompyuterni qayta ishga tushiring.** O'zgarishlar faqat qayta ishga tushirilgandan keyin
-   kuchga kiradi (dastur buni o'zi taklif qiladi).
+2. **1-qadam:** o'zgartirmoqchi bo'lgan tugmani tanlang. Ekrandagi tugmani **sichqoncha bilan
+   bosing** yoki shu tugmani **klaviaturaning o'zida bosing**: bosilgan tugma ekranda ham bosiladi
+   va ko'k rangda tanlanadi.
+3. **2-qadam:** endi u qaysi tugma bo'lib ishlashini tanlang: yana sichqoncha bilan yoki klaviaturada.
+   - Tugmani butunlay o'chirish uchun **«Tugmani o'chirib qo'yish»** ni bosing.
+   - Ikki tugmaning o'rnini almashtirish uchun avval **«O'zaro almashtirish (A ↔ B)»** ni belgilang.
+   - Fikringizdan qaytsangiz: **«Tanlovni bekor qilish»**.
+4. Almashtirilgan tugmalar ekranda rangli bo'ladi va pastida yangi vazifasi yoziladi
+   (masalan, `Caps Lock → Ctrl`). O'chirilganlari qizil. Saqlanmagan o'zgarishda to'q sariq nuqta bor.
+   Pastdagi ro'yxatda hammasi to'liq nomi bilan ko'rinadi.
+5. Yuqoridagi **«Saqlash»** ni bosing.
+6. **Kompyuterni qayta ishga tushiring.** O'zgarishlar faqat shundan keyin kuchga kiradi
+   (pastdagi **«Kompyuterni hozir qayta ishga tushirish»** havolasi orqali ham bo'ladi).
+
+Tugma ustida sichqonchani ushlab tursangiz, uning to'liq nomi va hozirgi vazifasi chiqadi.
 
 ## Orqaga qaytarish
 
-- **Hammasini qaytarish:** **Orqaga qaytarish** bo'limi → **«Asl holatga qaytarish»** →
-  kompyuterni qayta ishga tushiring. Klaviatura zavod holatiga qaytadi.
-- **Saqlanmagan o'zgarishlarni bekor qilish:** **Orqaga qaytarish** → **«O'zgarishlarni bekor qilish»**.
-- **Bitta almashtirishni olib tashlash:** bosh sahifada kartadagi savat belgisini bosing
-  (yoki kartani tanlab **Delete** ni bosing) → **«Saqlash va qo'llash»** → qayta ishga tushiring.
+- **Bitta tugmani qaytarish:** tugmani tanlang → **«Asl holiga qaytarish»** (yoki o'sha tugmaning
+  o'zini yana bir marta bosing) → **«Saqlash»** → qayta ishga tushiring.
+- **Hammasini qaytarish:** **«Asl holatga qaytarish»** → **Ha (Yes)** → qayta ishga tushiring.
+  Klaviatura zavod holatiga qaytadi.
+- **Saqlanmagan o'zgarishlarni bekor qilish:** **«O'zgarishlarni bekor qilish»**.
 - **Profillar:** **«Faylga saqlash»** joriy ro'yxatni `.reg` faylga yozadi, **«Fayldan ochish»**
   uni qayta yuklaydi. Shu tariqa bir nechta sozlamani saqlab, istalgan vaqtda almashtirib turasiz.
 - **Dastur ochilmasa yoki klaviatura bilan muammo bo'lsa:** `Asl-holatga-qaytarish.reg`
@@ -62,14 +59,16 @@ Dastur qorong'i, zamonaviy ko'rinishda. Chap tomondagi dumaloq tugmalar bo'limla
 
 ## Bilish kerak bo'lgan cheklovlar
 
+- Dastur oynasi faol turganda klaviatura faqat shu oynaga ishlaydi: bosilgan tugmalar
+  (Win, Alt+Tab ham) boshqa dasturlarga bormaydi. Boshqa oynani sichqoncha bilan bossangiz,
+  klaviatura darhol odatdagidek ishlaydi. Dasturni **Alt+F4** bilan ham yopish mumkin.
 - **Fn** tugmasini almashtirib bo'lmaydi: u klaviaturaning o'zida ishlaydi, Windows uni ko'rmaydi.
-- **Pause/Break** tugmasini ham almashtirib bo'lmaydi.
+- **Pause/Break** tugmasini ham almashtirib bo'lmaydi (ekranda kulrang).
 - Tugma nomlari ingliz (QWERTY) joylashuvi bo'yicha yozilgan. Masalan, ruscha klaviaturadagi
-  «Ф» tugmasi ro'yxatda «A» deb ko'rinadi, chunki u o'sha joyda turadi.
-- Tugma allaqachon almashtirilgan bo'lsa, **«Tugmani bosib aniqlash»** uning *yangi*
-  vazifasini ko'rsatadi. Bunday holda tugmani ro'yxatdan tanlang.
-- **«Tugmani bosib aniqlash»** oynasi ochiq turganda bosilgan tugma boshqa dasturlarga
-  yetib bormaydi. Oyna yopilishi bilan bu kuzatuv to'xtaydi.
+  «Ф» tugmasi ekranda «A» joyida turadi.
+- Almashtirishlar kuchga kirgandan keyin almashtirilgan tugmani klaviaturada bossangiz, ekranda
+  uning *yangi* vazifasi yonadi (masalan, Caps Lock → Ctrl bo'lsa, Ctrl yonadi). Bunday tugmani
+  ekranda sichqoncha bilan tanlang.
 
 ## Texnik ma'lumot
 
@@ -77,7 +76,7 @@ Dastur Windows'ning standart `Scancode Map` sozlamasini yozadi:
 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Keyboard Layout`.
 «Asl holatga qaytarish» shu qiymatni o'chiradi, boshqa hech narsaga tegmaydi.
 
-Manba kodi `src/` papkasida (C#, .NET Framework 4.8; interfeys `src/Ui/` da). O'zingiz yig'moqchi bo'lsangiz:
+Manba kodi `src/` papkasida (C#, .NET Framework 4.8; ekrandagi klaviatura `src/KeyboardView.cs` va `src/KeyboardLayout.cs` da). O'zingiz yig'moqchi bo'lsangiz:
 
 ```bash
 dotnet build -c Release

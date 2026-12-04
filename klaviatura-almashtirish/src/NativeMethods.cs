@@ -45,45 +45,5 @@ namespace KlaviaturaAlmashtirish
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern IntPtr GetModuleHandle(string lpModuleName);
-
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        private static extern int SetWindowTheme(IntPtr hwnd, string subAppName, string subIdList);
-
-        /// <summary>Dark title bar on Windows 10 (20H1+) and 11; ignored elsewhere.</summary>
-        public static void UseDarkTitleBar(IntPtr handle, System.Drawing.Color caption)
-        {
-            try
-            {
-                var on = 1;
-                if (DwmSetWindowAttribute(handle, 20, ref on, sizeof(int)) != 0)
-                {
-                    DwmSetWindowAttribute(handle, 19, ref on, sizeof(int));
-                }
-
-                // Windows 11: paint the caption with the app's background color (COLORREF = 0x00BBGGRR).
-                var colorRef = caption.R | (caption.G << 8) | (caption.B << 16);
-                DwmSetWindowAttribute(handle, 35, ref colorRef, sizeof(int));
-            }
-            catch (Exception)
-            {
-                // Not available on this system; the normal title bar is fine.
-            }
-        }
-
-        /// <summary>Dark scroll bars for list boxes (Windows 10 1809+); ignored elsewhere.</summary>
-        public static void UseDarkScrollBars(IntPtr handle)
-        {
-            try
-            {
-                SetWindowTheme(handle, "DarkMode_Explorer", null);
-            }
-            catch (Exception)
-            {
-                // Not available on this system.
-            }
-        }
     }
 }
