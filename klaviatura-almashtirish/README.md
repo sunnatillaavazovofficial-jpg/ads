@@ -11,12 +11,13 @@ Barcha o'zgarishlarni bitta tugma bilan **asl holatiga qaytarish** mumkin.
 
 ## Yuklab olish
 
-`dist` papkasidagi ikkita fayl kerak:
+`dist` papkasidagi fayllar:
 
 | Fayl | Nima uchun |
 |---|---|
 | `dist/KlaviaturaAlmashtirish.exe` | Dasturning o'zi |
 | `dist/Asl-holatga-qaytarish.reg` | Favqulodda holat uchun: dasturisiz ham hammasini asl holatga qaytaradi |
+| `dist/Ins-PrintScreen.reg` | Tayyor sozlama: **Ins** tugmasi **Print Screen** bo'lib ishlaydi (dasturisiz) |
 
 > **Windows ogohlantirsa:** dastur raqamli imzoga ega bo'lmagani uchun
 > "Windows protected your PC" oynasi chiqishi mumkin. **More info (Подробнее)** →
@@ -29,10 +30,14 @@ Dastur bitta oynadan iborat: ekranda to'liq klaviatura (F-tugmalar, strelkalar, 
 va ovoz/media tugmalari) ko'rinib turadi.
 
 1. `KlaviaturaAlmashtirish.exe` ni ishga tushiring.
-2. **1-qadam:** o'zgartirmoqchi bo'lgan tugmani tanlang. Ekrandagi tugmani **sichqoncha bilan
-   bosing** yoki shu tugmani **klaviaturaning o'zida bosing**: bosilgan tugma ekranda ham bosiladi
-   va ko'k rangda tanlanadi.
-3. **2-qadam:** endi u qaysi tugma bo'lib ishlashini tanlang: yana sichqoncha bilan yoki klaviaturada.
+2. **1-qadam:** **siz bosadigan** tugmani tanlang (klaviaturangizda bor tugma). Ekrandagi tugmani
+   **sichqoncha bilan bosing** yoki shu tugmani **klaviaturaning o'zida bosing**: bosilgan tugma
+   ekranda ham bosiladi va ko'k rangda tanlanadi.
+3. **2-qadam:** u bosilganda **qaysi tugma ishlashini** tanlang. Bu tugma klaviaturangizda bo'lmasa
+   ham bo'ladi: ekranda sichqoncha bilan bosing.
+
+   Masalan, klaviaturada Print Screen yo'q bo'lsa: 1-qadamda **Ins** ni, 2-qadamda **PrtSc** ni
+   tanlang. Shunda Ins bosilganda ekran rasmi olinadi.
    - Tugmani butunlay o'chirish uchun **«Tugmani o'chirib qo'yish»** ni bosing.
    - Ikki tugmaning o'rnini almashtirish uchun avval **«O'zaro almashtirish (A ↔ B)»** ni belgilang.
    - Fikringizdan qaytsangiz: **«Tanlovni bekor qilish»**.

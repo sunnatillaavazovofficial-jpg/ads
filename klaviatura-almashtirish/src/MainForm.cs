@@ -256,8 +256,8 @@ namespace KlaviaturaAlmashtirish
                 BorderStyle = BorderStyle.FixedSingle,
                 TabStop = false,
             };
-            list.Columns.Add("Tugma", S(280));
-            list.Columns.Add("Endi nima bo'lib ishlaydi", S(360));
+            list.Columns.Add("Siz bosadigan tugma", S(280));
+            list.Columns.Add("Bosilganda nima ishlaydi", S(360));
             list.Columns.Add("Holat", S(260));
             list.MouseClick += (s, e) =>
             {
@@ -641,7 +641,7 @@ namespace KlaviaturaAlmashtirish
             }
             else
             {
-                ShowMessage("«" + KeyCatalog.GetName(from) + "» endi «" + KeyCatalog.GetName(code) + "» bo'lib ishlaydi. Kompyuterga yozish uchun «Saqlash» ni bosing.", Accent);
+                ShowMessage("Endi «" + KeyCatalog.GetName(from) + "» bosilsa, «" + KeyCatalog.GetName(code) + "» ishlaydi. Kompyuterga yozish uchun «Saqlash» ni bosing.", Accent);
             }
         }
 
@@ -746,14 +746,14 @@ namespace KlaviaturaAlmashtirish
                 var now = hasTarget
                     ? "   (hozir: " + (to == KeyCatalog.Disabled ? "o'chirilgan" : KeyCatalog.GetName(to)) + ")"
                     : string.Empty;
-                stepLabel.Text = "2-qadam.  «" + KeyCatalog.GetName(from) + "» endi qaysi tugma bo'lib ishlasin? Kerakli tugmani bosing." + now;
+                stepLabel.Text = "2-qadam.  «" + KeyCatalog.GetName(from) + "» bosilganda qaysi tugma ishlasin? O'shani tanlang (klaviaturangizda yo'q bo'lsa ham bo'ladi)." + now;
                 disableButton.Visible = !(hasTarget && to == KeyCatalog.Disabled);
                 restoreButton.Visible = hasTarget;
                 cancelButton.Visible = true;
             }
             else
             {
-                stepLabel.Text = "1-qadam.  O'zgartirmoqchi bo'lgan tugmani tanlang: ekrandagi tugmani sichqoncha bilan bosing yoki klaviaturaning o'zida bosing.";
+                stepLabel.Text = "1-qadam.  Siz bosadigan tugmani tanlang (klaviaturangizda bor tugma): ekranda sichqoncha bilan yoki klaviaturaning o'zida bosing.";
                 disableButton.Visible = false;
                 restoreButton.Visible = false;
                 cancelButton.Visible = false;

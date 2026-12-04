@@ -1,0 +1,10 @@
+Windows Registry Editor Version 5.00
+
+; Insert (Ins) tugmasi Print Screen (PrtSc) bo'lib ishlaydi.
+; Diqqat: bu fayl oldingi barcha almashtirishlarni shu bittasi bilan almashtiradi.
+; Qo'llash: ikki marta bosing, "Ha" ni tanlang, so'ng kompyuterni QAYTA ISHGA TUSHIRING
+;   (Pusk -> Vyklyuchenie -> Perezagruzka / Restart; "Shut down" qilib yoqish yetmaydi).
+; Bekor qilish: Asl-holatga-qaytarish.reg faylini ishga tushiring va qayta ishga tushiring.
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Keyboard Layout]
+"Scancode Map"=hex:00,00,00,00,00,00,00,00,02,00,00,00,37,e0,52,e0,00,00,00,00
